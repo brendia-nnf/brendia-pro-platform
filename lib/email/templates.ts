@@ -334,7 +334,7 @@ export function photoSubmissionRedoEmail(
       <p><strong>Nikolinina povratna informacija:</strong></p>
       <p>${feedback}</p>
     </div>
-    <p>Ne brinite - ovo je normalan dio ucenja! Pogledajte video ponovno, primijenite povratnu informaciju i posaljite nove fotografije (sprijeda, s lijeve i desne strane).</p>
+    <p>Ne brinite - ovo je normalan dio ucenja! Pogledajte video ponovno, primijenite povratnu informaciju i posaljite nove fotografije (straga, s lijeve i desne strane).</p>
     <a href="${PLATFORM_URL}/hr/dashboard" class="button">Posalji nove fotografije</a>
     <p>Srdacan pozdrav,<br>Nikolina i Brendia Pro&reg; tim</p>
   `);

@@ -161,7 +161,7 @@ export function PhotoReviewQueue({ status }: PhotoReviewQueueProps) {
   }
 
   const photoTriplet = (submission: PhotoSubmissionItem) => [
-    { label: "Sprijeda", url: submission.photoFrontUrl },
+    { label: "Straga", url: submission.photoFrontUrl },
     { label: "Lijeva strana", url: submission.photoLeftUrl },
     { label: "Desna strana", url: submission.photoRightUrl },
   ];

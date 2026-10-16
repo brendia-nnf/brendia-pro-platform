@@ -281,7 +281,7 @@
       "videoWatchedTitle": "Video watched!",
       "levelCompleteTitle": "Level completed!",
       "chapterCompleteTitle": "Chapter completed!",
-      "photosDescription": "Great job! Now apply the technique from \"{title}\" on your model and submit three photos of your work (front, left and right side). This unlocks the next chapter.",
+      "photosDescription": "Great job! Now apply the technique from \"{title}\" on your model and submit three photos of your work (back, left and right side). This unlocks the next chapter.",
       "levelCompleteDescription": "Congratulations! You have completed \"{title}\" and the entire level.",
       "chapterCompleteDescription": "You have successfully completed \"{title}\".",
       "later": "Later",
@@ -294,7 +294,7 @@
     },
     "photos": {
       "title": "Photos of your work",
-      "subtitle": "Three photos: front, left and right side",
+      "subtitle": "Three photos: back, left and right side",
       "status": {
         "pending": "In review",
         "approved": "Approved",
@@ -307,8 +307,8 @@
       "redoInfo": "Apply the feedback and submit new photos.",
       "angles": {
         "front": {
-          "label": "Front",
-          "hint": "Whole head, hair down"
+          "label": "Back",
+          "hint": "Whole head from the back, hair down"
         },
         "left": {
           "label": "Left side",

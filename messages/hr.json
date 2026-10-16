@@ -281,7 +281,7 @@
       "videoWatchedTitle": "Video pogledan!",
       "levelCompleteTitle": "Razina završena!",
       "chapterCompleteTitle": "Poglavlje završeno!",
-      "photosDescription": "Odlično! Sada primijenite tehniku iz \"{title}\" na svom modelu i pošaljite tri fotografije rada (sprijeda, s lijeve i desne strane). Time se otključava sljedeće poglavlje.",
+      "photosDescription": "Odlično! Sada primijenite tehniku iz \"{title}\" na svom modelu i pošaljite tri fotografije rada (straga, s lijeve i desne strane). Time se otključava sljedeće poglavlje.",
       "levelCompleteDescription": "Čestitamo! Završili ste \"{title}\" i cijelu razinu.",
       "chapterCompleteDescription": "Uspješno ste završili \"{title}\".",
       "later": "Kasnije",
@@ -294,7 +294,7 @@
     },
     "photos": {
       "title": "Fotografije vašeg rada",
-      "subtitle": "Tri fotografije: sprijeda, s lijeve i desne strane",
+      "subtitle": "Tri fotografije: straga, s lijeve i desne strane",
       "status": {
         "pending": "Na pregledu",
         "approved": "Odobreno",
@@ -307,8 +307,8 @@
       "redoInfo": "Primijenite povratnu informaciju i pošaljite nove fotografije.",
       "angles": {
         "front": {
-          "label": "Sprijeda",
-          "hint": "Cijela glava, kosa spuštena"
+          "label": "Straga",
+          "hint": "Cijela glava straga, kosa spuštena"
         },
         "left": {
           "label": "Lijeva strana",
