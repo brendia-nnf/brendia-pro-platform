@@ -67,6 +67,7 @@ export const WEBSITE_TABLES = {
     "total_seats",
     "seats_taken",
     "is_open",
+    "show_popup",
     "notes",
   ],
   method_gallery: [

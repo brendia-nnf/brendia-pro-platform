@@ -17,6 +17,7 @@ interface GroupSession {
   total_seats: number;
   seats_taken: number;
   is_open: boolean;
+  show_popup: boolean;
   notes: string | null;
 }
 
@@ -28,6 +29,7 @@ const EMPTY_SESSION = {
   total_seats: "5",
   seats_taken: "0",
   is_open: true,
+  show_popup: false,
   notes: "",
 };
 
@@ -73,6 +75,7 @@ export function GroupSessionsManager() {
         total_seats: String(session.total_seats),
         seats_taken: String(session.seats_taken),
         is_open: session.is_open,
+        show_popup: session.show_popup,
         notes: session.notes || "",
       });
       setEditingId(session.id);
@@ -204,11 +207,16 @@ export function GroupSessionsManager() {
                       </span>
                     </td>
                     <td className="p-4">
-                      {session.is_open ? (
-                        <Badge variant="success">Otvoren</Badge>
-                      ) : (
-                        <Badge variant="secondary">Zatvoren</Badge>
-                      )}
+                      <div className="flex flex-wrap gap-1">
+                        {session.is_open ? (
+                          <Badge variant="success">Otvoren</Badge>
+                        ) : (
+                          <Badge variant="secondary">Zatvoren</Badge>
+                        )}
+                        {session.show_popup && (
+                          <Badge variant="warning">Pop-up uključen</Badge>
+                        )}
+                      </div>
                     </td>
                     <td className="p-4">
                       <div className="flex items-center justify-end gap-1">
@@ -293,6 +301,16 @@ export function GroupSessionsManager() {
               className="h-4 w-4 accent-secondary"
             />
             Upis otvoren (termin vidljiv na webu)
+          </label>
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={form.show_popup as boolean}
+              onChange={(e) => set("show_popup", e.target.checked)}
+              className="h-4 w-4 accent-secondary"
+            />
+            Prikaži pop-up s ovim terminom na webu (iskače posjetiteljima
+            s linkom na prijavu)
           </label>
         </div>
         <ModalFooter>
