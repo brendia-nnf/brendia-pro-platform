@@ -13,6 +13,10 @@ import {
   ShoppingBag,
   Package,
   MessageCircle,
+  Newspaper,
+  CalendarDays,
+  Images,
+  Sparkles,
   ArrowLeft,
   X,
 } from "lucide-react";
@@ -68,6 +72,27 @@ const adminNavItems = [
     href: "/admin/poruke",
     label: "Poruke",
     icon: MessageCircle,
+  },
+  // Sadržaj marketing weba (redizajn 2026-11)
+  {
+    href: "/admin/blog",
+    label: "Blog",
+    icon: Newspaper,
+  },
+  {
+    href: "/admin/termini",
+    label: "Termini edukacija",
+    icon: CalendarDays,
+  },
+  {
+    href: "/admin/galerija",
+    label: "Radovi (metoda)",
+    icon: Images,
+  },
+  {
+    href: "/admin/artistice",
+    label: "Artistice",
+    icon: Sparkles,
   },
 ];
 
