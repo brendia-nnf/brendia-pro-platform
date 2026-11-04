@@ -93,7 +93,7 @@ export async function GET(
       // coaching products give platform access but not the recorded course.
       // Consider all active enrollments so a student who owns both a course
       // and a 1v1 keeps their course access.
-      // Course access runs out at expires_at (12 months); legacy rows
+      // Course access runs out at expires_at (36 months); legacy rows
       // without an expiry keep access.
       const { data: enrollments } = await supabase
         .from("enrollments")

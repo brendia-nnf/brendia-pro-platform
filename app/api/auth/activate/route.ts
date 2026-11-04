@@ -245,9 +245,10 @@ export async function POST(request: NextRequest) {
       payment_plan: order.payment_plan || "full",
       fully_paid_at: order.fully_paid_at,
       purchased_at: order.paid_at || new Date().toISOString(),
-      // Course access lasts 12 months from activation
+      // Pristup video lekcijama traje 36 mjeseci od aktivacije (redizajn
+      // 2026-11, zadatak 2.5; raniji enrollmenti s 12 mj su grandfathered)
       expires_at: new Date(
-        Date.now() + 365 * 24 * 60 * 60 * 1000
+        Date.now() + 3 * 365 * 24 * 60 * 60 * 1000
       ).toISOString(),
     } as never);
 

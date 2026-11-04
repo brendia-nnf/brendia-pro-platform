@@ -110,7 +110,7 @@ export async function GET(request: NextRequest) {
         status: string;
       }
 
-      // Fetch enrollment (course access runs out at expires_at — 12 months;
+      // Fetch enrollment (course access runs out at expires_at — 36 months;
       // legacy rows without an expiry keep access)
       const { data: enrollmentData } = await supabase
         .from("enrollments")
