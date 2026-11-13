@@ -98,6 +98,7 @@ export function BlogManager() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [coverDragOver, setCoverDragOver] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
 
   const fetchPosts = useCallback(async () => {
@@ -306,9 +307,30 @@ export function BlogManager() {
             <label className="block text-sm font-medium text-gray-700 mb-1.5">
               Naslovna slika
             </label>
-            <div className="flex items-start gap-4">
+            <label
+              onDragOver={(e) => {
+                if (e.dataTransfer.types.includes("Files")) {
+                  e.preventDefault();
+                  setCoverDragOver(true);
+                }
+              }}
+              onDragLeave={() => setCoverDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setCoverDragOver(false);
+                const file = Array.from(e.dataTransfer.files).find((f) =>
+                  f.type.startsWith("image/")
+                );
+                if (file) handleCoverUpload(file);
+              }}
+              className={`flex items-center gap-4 p-4 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                coverDragOver
+                  ? "border-secondary bg-secondary/5"
+                  : "border-gray-300 hover:border-secondary"
+              }`}
+            >
               {form.cover_image_url ? (
-                <div className="relative w-40 h-24 rounded-lg overflow-hidden border border-gray-200">
+                <div className="relative w-40 h-24 rounded-lg overflow-hidden border border-gray-200 shrink-0">
                   <Image
                     src={form.cover_image_url as string}
                     alt=""
@@ -317,24 +339,29 @@ export function BlogManager() {
                   />
                 </div>
               ) : null}
-              <label className="flex items-center gap-2 px-4 py-2 border border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-secondary text-sm text-gray-600">
+              <div className="flex items-center gap-2 text-sm text-gray-600">
                 {uploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Upload className="h-4 w-4" />
                 )}
-                {form.cover_image_url ? "Zamijeni sliku" : "Učitaj sliku"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleCoverUpload(file);
-                  }}
-                />
-              </label>
-            </div>
+                {uploading
+                  ? "Učitavanje..."
+                  : form.cover_image_url
+                    ? "Povuci novu sliku ovdje ili klikni za zamjenu"
+                    : "Povuci sliku ovdje ili klikni za odabir"}
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleCoverUpload(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
             <div className="mt-3">
               <Input
                 label="Opis slike (alt tekst, za SEO)"
@@ -351,6 +378,7 @@ export function BlogManager() {
             <RichTextEditor
               value={form.content_html as string}
               onChange={(html) => set("content_html", html)}
+              onUploadImage={(file) => uploadImage(file, "blog")}
             />
           </div>
         </Card>
