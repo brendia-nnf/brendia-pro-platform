@@ -351,3 +351,24 @@ export function newMessageEmail(name: string, subject: string): string {
     <p>Srdacan pozdrav,<br>Nikolina i Brendia Pro&reg; tim</p>
   `);
 }
+
+// Poziv na recenziju nakon zavrsene edukacije (admin salje rucno iz
+// /admin/recenzije; link vodi na formu na marketing webu, bez logina)
+export function reviewInviteEmail(
+  name: string,
+  courseName: string,
+  reviewUrl: string
+): string {
+  return baseTemplate(`
+    <h1>Kako vam je bilo na edukaciji?</h1>
+    <p>${name ? `Draga ${name},` : "Pozdrav,"}</p>
+    <p>Hvala vam sto ste zavrsili edukaciju <strong>${courseName}</strong>!</p>
+    <p>Vase misljenje nam puno znaci — i nama i frizerkama koje tek razmisljaju
+    o edukaciji. Bit ce nam drago ako odvojite minutu i podijelite svoje
+    iskreno iskustvo.</p>
+    <a href="${reviewUrl}" class="button">Ostavite recenziju</a>
+    <p style="font-size: 14px; color: #666;">Poveznica je osobna i vrijedi za
+    jednu recenziju.</p>
+    <p>Srdacan pozdrav,<br>Nikolina i Brendia Pro&reg; tim</p>
+  `);
+}

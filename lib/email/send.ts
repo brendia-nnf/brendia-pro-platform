@@ -66,6 +66,7 @@ import {
   photoSubmissionApprovedEmail,
   photoSubmissionRedoEmail,
   newMessageEmail,
+  reviewInviteEmail,
 } from "./templates";
 
 export async function sendWelcomeEmail(to: string, name: string) {
@@ -211,6 +212,19 @@ export async function sendEnrollmentActivation(
     to,
     subject: `Aktivirajte pristup: ${courseName} - Brendia Pro®`,
     html: enrollmentActivationEmail(name, courseName, activationUrl, orderNumber),
+  });
+}
+
+export async function sendReviewInvite(
+  to: string,
+  name: string,
+  courseName: string,
+  reviewUrl: string
+) {
+  return sendEmail({
+    to,
+    subject: "Podijelite svoje iskustvo s edukacije - Brendia Pro®",
+    html: reviewInviteEmail(name, courseName, reviewUrl),
   });
 }
 

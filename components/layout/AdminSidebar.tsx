@@ -17,6 +17,7 @@ import {
   CalendarDays,
   Images,
   Sparkles,
+  Star,
   ArrowLeft,
   X,
 } from "lucide-react";
@@ -93,6 +94,11 @@ const adminNavItems = [
     href: "/admin/artistice",
     label: "Artistice",
     icon: Sparkles,
+  },
+  {
+    href: "/admin/recenzije",
+    label: "Recenzije",
+    icon: Star,
   },
 ];
 

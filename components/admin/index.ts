@@ -11,4 +11,5 @@ export { BlogManager } from "./BlogManager";
 export { GroupSessionsManager } from "./GroupSessionsManager";
 export { MethodGalleryManager } from "./MethodGalleryManager";
 export { ArtistsManager } from "./ArtistsManager";
+export { ReviewsManager } from "./ReviewsManager";
 export { RichTextEditor } from "./RichTextEditor";
