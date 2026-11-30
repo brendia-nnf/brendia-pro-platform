@@ -352,8 +352,8 @@ export function newMessageEmail(name: string, subject: string): string {
   `);
 }
 
-// Poziv na recenziju nakon zavrsene edukacije (admin salje rucno iz
-// /admin/recenzije; link vodi na formu na marketing webu, bez logina)
+// Poziv na Google recenziju nakon zavrsene edukacije (admin salje rucno iz
+// /admin/recenzije; link vodi na Google review profila "Brendia Pro®")
 export function reviewInviteEmail(
   name: string,
   courseName: string,
@@ -363,12 +363,12 @@ export function reviewInviteEmail(
     <h1>Kako vam je bilo na edukaciji?</h1>
     <p>${name ? `Draga ${name},` : "Pozdrav,"}</p>
     <p>Hvala vam sto ste zavrsili edukaciju <strong>${courseName}</strong>!</p>
-    <p>Vase misljenje nam puno znaci — i nama i frizerkama koje tek razmisljaju
+    <p>Vase misljenje nam puno znaci, i nama i frizerkama koje tek razmisljaju
     o edukaciji. Bit ce nam drago ako odvojite minutu i podijelite svoje
-    iskreno iskustvo.</p>
-    <a href="${reviewUrl}" class="button">Ostavite recenziju</a>
-    <p style="font-size: 14px; color: #666;">Poveznica je osobna i vrijedi za
-    jednu recenziju.</p>
+    iskreno iskustvo na Googleu.</p>
+    <a href="${reviewUrl}" class="button">Ostavite recenziju na Googleu</a>
+    <p style="font-size: 14px; color: #666;">Za recenziju je potrebna prijava
+    na Google racun. Recenzija se prikazuje javno uz vase ime.</p>
     <p>Srdacan pozdrav,<br>Nikolina i Brendia Pro&reg; tim</p>
   `);
 }

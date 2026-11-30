@@ -87,10 +87,10 @@ export const WEBSITE_TABLES = {
     "certified_at",
     "is_public",
   ],
-  // Recenzije polaznica (migracija 012 u brendia-pro repou): admin smije
-  // mijenjati samo moderaciju — sadržaj recenzije piše polaznica kroz
-  // tokenizirani link na webu, a pozivi se kreiraju kroz /reviews/invite.
-  course_reviews: ["is_approved", "is_featured"],
+  // Log poziva na Google recenziju (migracija 024): zapisi se kreiraju
+  // kroz /reviews/invite (insert + mail), admin ih smije samo listati i
+  // brisati — zato prazna lista dozvoljenih polja za update.
+  review_invites: [],
 } as const;
 
 export type WebsiteTable = keyof typeof WEBSITE_TABLES;

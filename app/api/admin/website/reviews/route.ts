@@ -1,6 +1,6 @@
 import { listRows } from "@/lib/website-content";
 
-// Popis svih recenzija/poziva (poslani, predani, odobreni) za admin
+// Popis poslanih poziva na Google recenziju (evidencija za admin)
 export async function GET() {
-  return listRows("course_reviews", "created_at", false);
+  return listRows("review_invites", "sent_at", false);
 }

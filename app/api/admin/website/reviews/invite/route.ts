@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomBytes } from "crypto";
 import { requireAdmin, websiteAdminClient } from "@/lib/website-content";
 import { sendReviewInvite } from "@/lib/email/send";
 
-// Slanje poziva na recenziju: kreira zapis s jednokratnim tokenom i šalje
-// mail s linkom na formu na marketing webu (bez logina). Ako mail ne ode,
-// zapis se briše pa se poziv može poslati ponovno bez duplikata.
+// Slanje poziva na Google recenziju: mail s review linkom profila
+// "Brendia Pro®" + zapis u review_invites (evidencija, bez duplog slanja).
+// GOOGLE_REVIEW_URL se postavlja tek kad Business profil prođe
+// verifikaciju — do tada ruta vraća jasnu grešku i ništa se ne šalje.
 
-const MARKETING_URL =
-  process.env.NEXT_PUBLIC_MARKETING_URL || "https://www.brendiapro.hr";
+const GOOGLE_REVIEW_URL = process.env.GOOGLE_REVIEW_URL;
 
 // urlSlug programa na webu -> naziv u mailu
 const PROGRAMS: Record<string, string> = {
@@ -22,6 +21,16 @@ const PROGRAMS: Record<string, string> = {
 export async function POST(request: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
+
+  if (!GOOGLE_REVIEW_URL) {
+    return NextResponse.json(
+      {
+        error:
+          "Google review link još nije postavljen (profil čeka verifikaciju). Javite Bruni.",
+      },
+      { status: 503 }
+    );
+  }
 
   let body: {
     student_name?: string;
@@ -50,10 +59,10 @@ export async function POST(request: NextRequest) {
 
   const admin = websiteAdminClient();
 
-  // Jedan aktivan (nepredan) poziv po emailu i programu — spriječi duplo slanje
+  // Jedan poziv po emailu i programu — za ponovno slanje obrišite stari zapis
   const { data: existing } = await admin
-    .from("course_reviews")
-    .select("id, submitted_at")
+    .from("review_invites")
+    .select("id")
     .eq("student_email", email)
     .eq("course_slug", courseSlug)
     .limit(1);
@@ -61,45 +70,42 @@ export async function POST(request: NextRequest) {
   if (existing && existing.length > 0) {
     return NextResponse.json(
       {
-        error: existing[0].submitted_at
-          ? "Ova polaznica je već predala recenziju za taj program."
-          : "Poziv za ovu polaznicu i program već postoji. Obrišite ga pa pošaljite novi.",
+        error:
+          "Poziv za ovu polaznicu i program je već poslan. Za ponovno slanje obrišite stari zapis.",
       },
       { status: 409 }
     );
   }
 
-  const token = randomBytes(24).toString("base64url");
+  try {
+    await sendReviewInvite(email, name, PROGRAMS[courseSlug], GOOGLE_REVIEW_URL);
+  } catch (error) {
+    console.error("review invite email failed:", error);
+    return NextResponse.json(
+      { error: "Mail nije poslan. Pokušajte ponovno." },
+      { status: 502 }
+    );
+  }
 
   const { data: row, error: insertError } = await admin
-    .from("course_reviews")
+    .from("review_invites")
     .insert({
       student_name: name,
       student_email: email,
       course_slug: courseSlug,
-      token,
     })
     .select()
     .single();
 
   if (insertError) {
+    // Mail je otišao, samo evidencija nije spremljena
     console.error("review invite insert failed:", insertError);
     return NextResponse.json(
-      { error: "Spremanje nije uspjelo. Je li migracija 012 primijenjena?" },
+      {
+        error:
+          "Mail je poslan, ali evidencija nije spremljena. Je li migracija 024 primijenjena?",
+      },
       { status: 500 }
-    );
-  }
-
-  const reviewUrl = `${MARKETING_URL}/hr/recenzija/${token}`;
-
-  try {
-    await sendReviewInvite(email, name, PROGRAMS[courseSlug], reviewUrl);
-  } catch (error) {
-    console.error("review invite email failed:", error);
-    await admin.from("course_reviews").delete().eq("id", row.id);
-    return NextResponse.json(
-      { error: "Mail nije poslan. Pokušajte ponovno." },
-      { status: 502 }
     );
   }
 

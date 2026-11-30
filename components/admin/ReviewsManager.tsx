@@ -1,25 +1,20 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Card, Badge, Button, Input, Modal, ModalFooter } from "@/components/ui";
-import { Plus, Trash2, Loader2, Star, Eye, EyeOff, Sparkles } from "lucide-react";
+import { Card, Button, Input, Modal, ModalFooter } from "@/components/ui";
+import { Plus, Trash2, Loader2, ExternalLink } from "lucide-react";
 
-// Recenzije polaznica: admin šalje poziv mailom (jednokratni link na formu
-// na webu), polaznica ostavi ocjenu i tekst, admin ovdje odobrava prikaz.
-// Odobrene se vide na stranici programa; izdvojene (featured) i na Početnoj.
+// Pozivi na Google recenziju: recenzije žive na Google Business profilu
+// "Brendia Pro®" (web ih prikazuje automatski), a ovdje se polaznici nakon
+// završene edukacije šalje mail s linkom na recenziju. Tablica je samo
+// evidencija poslanih poziva, bez duplog slanja.
 
-interface Review {
+interface Invite {
   id: string;
-  course_slug: string;
   student_name: string;
   student_email: string;
-  invited_at: string | null;
-  submitted_at: string | null;
-  rating: number | null;
-  review_text: string | null;
-  is_approved: boolean;
-  is_featured: boolean;
-  created_at: string;
+  course_slug: string;
+  sent_at: string | null;
 }
 
 const PROGRAMS: Record<string, string> = {
@@ -37,16 +32,15 @@ const EMPTY_INVITE = {
 };
 
 export function ReviewsManager() {
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [invites, setInvites] = useState<Invite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invite, setInvite] = useState(EMPTY_INVITE);
   const [sending, setSending] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<Review | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Invite | null>(null);
 
-  const fetchReviews = useCallback(async () => {
+  const fetchInvites = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -55,7 +49,7 @@ export function ReviewsManager() {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || "Dohvat nije uspio");
       }
-      setReviews((await response.json()).rows || []);
+      setInvites((await response.json()).rows || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Greška pri dohvatu");
     } finally {
@@ -64,8 +58,8 @@ export function ReviewsManager() {
   }, []);
 
   useEffect(() => {
-    fetchReviews();
-  }, [fetchReviews]);
+    fetchInvites();
+  }, [fetchInvites]);
 
   const sendInvite = async () => {
     if (!invite.student_name.trim() || !invite.student_email.trim()) {
@@ -85,25 +79,12 @@ export function ReviewsManager() {
       }
       setInviteOpen(false);
       setInvite(EMPTY_INVITE);
-      fetchReviews();
+      fetchInvites();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Slanje nije uspjelo");
     } finally {
       setSending(false);
     }
-  };
-
-  const patch = async (id: string, body: Partial<Review>) => {
-    const response = await fetch(`/api/admin/website/reviews/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      alert(data.error || "Spremanje nije uspjelo");
-    }
-    fetchReviews();
   };
 
   const confirmDelete = async () => {
@@ -114,7 +95,7 @@ export function ReviewsManager() {
     );
     if (!response.ok) alert("Brisanje nije uspjelo");
     setDeleteTarget(null);
-    fetchReviews();
+    fetchInvites();
   };
 
   const formatDate = (value: string | null) =>
@@ -125,11 +106,11 @@ export function ReviewsManager() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-heading text-2xl font-semibold text-primary">
-            Recenzije polaznica
+            Pozivi na Google recenziju
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Pošaljite polaznici mail s pozivom; recenzija se na webu prikazuje
-            tek kad je ovdje odobrite. Izdvojene idu i na Početnu stranicu.
+            Nakon završene edukacije pošaljite polaznici mail s linkom na
+            Google recenziju. Recenzije se automatski prikazuju na webu.
           </p>
         </div>
         <Button onClick={() => setInviteOpen(true)}>
@@ -153,116 +134,35 @@ export function ReviewsManager() {
               <tr className="border-b border-gray-100 text-left text-gray-500">
                 <th className="p-4 font-medium">Polaznica</th>
                 <th className="p-4 font-medium">Program</th>
-                <th className="p-4 font-medium">Ocjena</th>
-                <th className="p-4 font-medium">Status</th>
+                <th className="p-4 font-medium">Poslano</th>
                 <th className="p-4 font-medium text-right">Radnje</th>
               </tr>
             </thead>
             <tbody>
-              {reviews.length === 0 && (
+              {invites.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-gray-400">
-                    Još nema poziva ni recenzija. Krenite s &bdquo;Pošalji
+                  <td colSpan={4} className="p-8 text-center text-gray-400">
+                    Još nema poslanih poziva. Krenite s &bdquo;Pošalji
                     poziv&ldquo;.
                   </td>
                 </tr>
               )}
-              {reviews.map((review) => (
-                <tr
-                  key={review.id}
-                  className="border-b border-gray-50 hover:bg-gray-50/50 align-top"
-                >
+              {invites.map((row) => (
+                <tr key={row.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                   <td className="p-4">
-                    <p className="font-medium text-gray-900">{review.student_name}</p>
-                    <p className="text-gray-500">{review.student_email}</p>
+                    <p className="font-medium text-gray-900">{row.student_name}</p>
+                    <p className="text-gray-500">{row.student_email}</p>
                   </td>
                   <td className="p-4 text-gray-600">
-                    {PROGRAMS[review.course_slug] ?? review.course_slug}
+                    {PROGRAMS[row.course_slug] ?? row.course_slug}
                   </td>
-                  <td className="p-4">
-                    {review.submitted_at && review.rating ? (
-                      <div>
-                        <span className="inline-flex items-center gap-1 text-gray-900">
-                          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                          {review.rating}/5
-                        </span>
-                        {review.review_text && (
-                          <button
-                            onClick={() =>
-                              setExpanded(expanded === review.id ? null : review.id)
-                            }
-                            className="block text-left text-gray-500 mt-1 max-w-xs"
-                          >
-                            {expanded === review.id
-                              ? review.review_text
-                              : `${review.review_text.slice(0, 80)}${
-                                  review.review_text.length > 80 ? "… (klik za sve)" : ""
-                                }`}
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-gray-400">
-                        Poslano {formatDate(review.invited_at)}
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-4">
-                    <div className="flex flex-col gap-1">
-                      {!review.submitted_at ? (
-                        <Badge variant="secondary">Čeka recenziju</Badge>
-                      ) : review.is_approved ? (
-                        <Badge variant="success">Na webu</Badge>
-                      ) : (
-                        <Badge variant="warning">Čeka odobrenje</Badge>
-                      )}
-                      {review.is_featured && (
-                        <Badge variant="outline">Na Početnoj</Badge>
-                      )}
-                    </div>
-                  </td>
+                  <td className="p-4 text-gray-600">{formatDate(row.sent_at)}</td>
                   <td className="p-4">
                     <div className="flex items-center justify-end gap-1">
-                      {review.submitted_at && (
-                        <>
-                          <button
-                            onClick={() =>
-                              patch(review.id, { is_approved: !review.is_approved })
-                            }
-                            className="p-2 rounded hover:bg-gray-100 text-gray-500"
-                            title={
-                              review.is_approved
-                                ? "Sakrij s weba"
-                                : "Odobri (prikaži na webu)"
-                            }
-                          >
-                            {review.is_approved ? (
-                              <EyeOff className="h-4 w-4" />
-                            ) : (
-                              <Eye className="h-4 w-4" />
-                            )}
-                          </button>
-                          <button
-                            onClick={() =>
-                              patch(review.id, { is_featured: !review.is_featured })
-                            }
-                            className={`p-2 rounded hover:bg-gray-100 ${
-                              review.is_featured ? "text-amber-500" : "text-gray-400"
-                            }`}
-                            title={
-                              review.is_featured
-                                ? "Makni s Početne"
-                                : "Istakni na Početnoj"
-                            }
-                          >
-                            <Sparkles className="h-4 w-4" />
-                          </button>
-                        </>
-                      )}
                       <button
-                        onClick={() => setDeleteTarget(review)}
+                        onClick={() => setDeleteTarget(row)}
                         className="p-2 rounded hover:bg-gray-100 text-red-500"
-                        title="Obriši"
+                        title="Obriši zapis (omogućuje ponovno slanje)"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -275,15 +175,24 @@ export function ReviewsManager() {
         </Card>
       )}
 
+      <Card className="p-4 text-sm text-gray-500 flex items-start gap-2">
+        <ExternalLink className="h-4 w-4 mt-0.5 shrink-0" />
+        <p>
+          Polaznica recenziju ostavlja na Googleu (potrebna prijava na Google
+          račun). Web stranica automatski prikazuje ocjenu profila i najnovije
+          recenzije.
+        </p>
+      </Card>
+
       <Modal
         isOpen={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Pošalji poziv na recenziju"
+        title="Pošalji poziv na Google recenziju"
       >
         <div className="space-y-4">
           <p className="text-sm text-gray-500">
-            Polaznica dobiva mail s osobnim linkom na formu (bez prijave).
-            Jedan poziv po polaznici i programu.
+            Polaznica dobiva mail s linkom na Google recenziju profila Brendia
+            Pro®. Jedan poziv po polaznici i programu.
           </p>
           <Input
             label="Ime i prezime"
@@ -332,12 +241,11 @@ export function ReviewsManager() {
       <Modal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
-        title="Obriši?"
+        title="Obriši zapis?"
       >
         <p className="text-gray-600">
-          {deleteTarget?.submitted_at
-            ? `Recenzija polaznice ${deleteTarget?.student_name} bit će trajno obrisana.`
-            : `Poziv za ${deleteTarget?.student_name} bit će obrisan, a link iz maila prestaje vrijediti.`}
+          Zapis o pozivu za {deleteTarget?.student_name} bit će obrisan, pa se
+          poziv može poslati ponovno. Već poslani mail ovo ne povlači.
         </p>
         <ModalFooter>
           <Button variant="outline" onClick={() => setDeleteTarget(null)}>
