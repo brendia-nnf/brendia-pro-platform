@@ -23,6 +23,72 @@ interface RichTextEditorProps {
   onUploadImage?: (file: File) => Promise<string>;
 }
 
+// Čišćenje zalijepljenog sadržaja: lijepljenje iz Worda/Pagesa/weba unosi
+// inline stilove, <span> omote i <h1> tagove koji na webu rastegnu cijeli
+// članak na veličinu glavnog naslova. Zadržavamo samo dozvoljene tagove i
+// atribute; sve ostalo se razmata, a tekst ostaje.
+const ALLOWED_TAGS: Record<string, string[]> = {
+  p: [],
+  h2: [],
+  h3: [],
+  ul: [],
+  ol: [],
+  li: [],
+  blockquote: [],
+  br: [],
+  strong: [],
+  em: [],
+  u: [],
+  a: ["href"],
+  img: ["src", "alt"],
+};
+const RENAMED_TAGS: Record<string, string> = {
+  h1: "h2",
+  h4: "h3",
+  h5: "h3",
+  h6: "h3",
+  b: "strong",
+  i: "em",
+};
+
+function sanitizePastedHtml(html: string): string {
+  const source = new DOMParser().parseFromString(html, "text/html");
+  const output = document.createElement("div");
+
+  const append = (nodes: NodeListOf<ChildNode>, target: HTMLElement) => {
+    nodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (node.textContent) target.append(node.textContent);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const el = node as HTMLElement;
+      const rawTag = el.tagName.toLowerCase();
+      if (rawTag === "script" || rawTag === "style") return;
+      const tag = RENAMED_TAGS[rawTag] || rawTag;
+      // Naslov ili odlomak koji omata druge blokove (čest artefakt
+      // copy-pastea, npr. <h1><p>...</p></h1>) ne zadržavamo kao tag.
+      const wrapsBlocks = el.querySelector("p, div, h1, h2, h3, h4, h5, h6, ul, ol") !== null;
+      if (!(tag in ALLOWED_TAGS) || (/^(p|h2|h3)$/.test(tag) && wrapsBlocks)) {
+        append(el.childNodes, target);
+        return;
+      }
+      const clean = document.createElement(tag);
+      ALLOWED_TAGS[tag].forEach((attr) => {
+        const attrValue = el.getAttribute(attr);
+        if (attrValue && (attr !== "src" || /^https?:/.test(attrValue))) {
+          clean.setAttribute(attr, attrValue);
+        }
+      });
+      append(el.childNodes, clean);
+      target.appendChild(clean);
+    });
+  };
+
+  append(source.body.childNodes, output);
+  return output.innerHTML;
+}
+
 // Minimalni editor za blog članke (bez vanjskih ovisnosti): contentEditable
 // + execCommand. Sprema HTML koji web renderira kroz prose stilove.
 export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: RichTextEditorProps) {
@@ -105,6 +171,14 @@ export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: 
     fileInputRef.current?.click();
   };
 
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const html = e.clipboardData.getData("text/html");
+    if (!html) return; // čisti tekst preglednik lijepi sam, bez oblikovanja
+    e.preventDefault();
+    document.execCommand("insertHTML", false, sanitizePastedHtml(html));
+    onChange(editorRef.current?.innerHTML || "");
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     if (!onUploadImage) return;
     const file = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith("image/"));
@@ -174,6 +248,7 @@ export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: 
         contentEditable
         suppressContentEditableWarning
         onInput={() => onChange(editorRef.current?.innerHTML || "")}
+        onPaste={handlePaste}
         onDragOver={(e) => {
           if (onUploadImage && e.dataTransfer.types.includes("Files")) {
             e.preventDefault();
