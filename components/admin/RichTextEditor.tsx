@@ -51,7 +51,7 @@ const RENAMED_TAGS: Record<string, string> = {
   i: "em",
 };
 
-function sanitizePastedHtml(html: string): string {
+function sanitizeEditorHtml(html: string): string {
   const source = new DOMParser().parseFromString(html, "text/html");
   const output = document.createElement("div");
 
@@ -102,11 +102,15 @@ export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: 
 
   // Početni sadržaj postavljamo samo kad se izvana promijeni (npr. učitan
   // drugi članak) — ne na svaki keystroke, da ne gubimo kursor.
+  // Sadržaj iz baze može biti prljav (članci spremljeni prije sanitizacije
+  // ili forma otvorena u starijoj verziji admina) — očistimo ga već pri
+  // učitavanju i odmah javimo formi, da se prljavi HTML ne može spremiti.
   useEffect(() => {
     const el = editorRef.current;
-    if (el && el.innerHTML !== value) {
-      el.innerHTML = value || "";
-    }
+    if (!el) return;
+    const clean = value ? sanitizeEditorHtml(value) : "";
+    if (el.innerHTML !== clean) el.innerHTML = clean;
+    if (clean !== value) onChange(clean);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
@@ -175,7 +179,7 @@ export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: 
     const html = e.clipboardData.getData("text/html");
     if (!html) return; // čisti tekst preglednik lijepi sam, bez oblikovanja
     e.preventDefault();
-    document.execCommand("insertHTML", false, sanitizePastedHtml(html));
+    document.execCommand("insertHTML", false, sanitizeEditorHtml(html));
     onChange(editorRef.current?.innerHTML || "");
   };
 
