@@ -66,6 +66,38 @@
       "demoHint": "Demo access:",
       "demoInstructions": "Enter any email and password"
     },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email address and we will send you a link to set a new password",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "your@email.com",
+      "submitButton": "Send link",
+      "backToLogin": "Back to sign in",
+      "sentTitle": "Check your email",
+      "sentMessage": "If an account with {email} exists, we have sent a link to set a new password. Check your spam folder too.",
+      "errors": {
+        "rateLimited": "Too many attempts. Wait a minute and try again.",
+        "generic": "An error occurred. Please try again."
+      }
+    },
+    "resetPassword": {
+      "title": "New password",
+      "subtitle": "Set a new password for your account",
+      "passwordLabel": "New password",
+      "confirmPasswordLabel": "Confirm new password",
+      "passwordHint": "At least 8 characters, with an uppercase letter, a lowercase letter and a number.",
+      "submitButton": "Set password",
+      "successTitle": "Password changed",
+      "successMessage": "Your password has been set. You can now sign in to the app or the web with your new password.",
+      "goToLogin": "Go to sign in",
+      "errors": {
+        "tooShort": "Password must be at least 8 characters, including an uppercase letter, a lowercase letter and a number.",
+        "mismatch": "Passwords do not match.",
+        "invalidLink": "This link is not valid. Request a new one via \"Forgot password\".",
+        "expiredLink": "This link has expired or was already used. Request a new one via \"Forgot password\".",
+        "generic": "An error occurred. Please try again."
+      }
+    },
     "register": {
       "title": "Create an account",
       "subtitle": "Join the Brendia Pro® community",

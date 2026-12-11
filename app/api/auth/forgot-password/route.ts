@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import { getClientId, checkRateLimit, rateLimitConfigs } from "@/lib/security/rate-limit";
+import { sendPasswordResetEmail } from "@/lib/email/send";
 
 const forgotPasswordSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -44,18 +45,29 @@ export async function POST(request: NextRequest) {
 
     const supabase = createAdminClient();
 
-    // Generate password reset link
-    const { error } = await supabase.auth.admin.generateLink({
+    // Generate password reset link. generateLink does NOT send any email —
+    // we must deliver the link ourselves via Resend.
+    const { data, error } = await supabase.auth.admin.generateLink({
       type: "recovery",
       email,
-      options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/hr/reset-password`,
-      },
     });
 
     if (error) {
       // Don't reveal if email exists or not for security
       console.error("Password reset error:", error);
+    } else {
+      const tokenHash = data.properties?.hashed_token;
+      if (tokenHash) {
+        const resetUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/hr/reset-password?token_hash=${encodeURIComponent(tokenHash)}`;
+        const name =
+          (data.user?.user_metadata?.full_name as string | undefined) ||
+          "korisnice";
+        try {
+          await sendPasswordResetEmail(email, name, resetUrl);
+        } catch (emailError) {
+          console.error("Password reset email send failed:", emailError);
+        }
+      }
     }
 
     // Always return success to prevent email enumeration

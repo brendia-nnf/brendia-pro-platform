@@ -66,6 +66,38 @@
       "demoHint": "Demo pristup:",
       "demoInstructions": "Unesite bilo koji email i lozinku"
     },
+    "forgotPassword": {
+      "title": "Zaboravljena lozinka",
+      "subtitle": "Unesite email adresu i poslat ćemo vam link za postavljanje nove lozinke",
+      "emailLabel": "Email adresa",
+      "emailPlaceholder": "vasa@email.com",
+      "submitButton": "Pošalji link",
+      "backToLogin": "Natrag na prijavu",
+      "sentTitle": "Provjerite svoj email",
+      "sentMessage": "Ako račun s adresom {email} postoji, poslali smo link za postavljanje nove lozinke. Provjerite i spam mapu.",
+      "errors": {
+        "rateLimited": "Previše pokušaja. Pričekajte minutu pa pokušajte ponovo.",
+        "generic": "Došlo je do greške. Pokušajte ponovo."
+      }
+    },
+    "resetPassword": {
+      "title": "Nova lozinka",
+      "subtitle": "Postavite novu lozinku za svoj račun",
+      "passwordLabel": "Nova lozinka",
+      "confirmPasswordLabel": "Potvrdite novu lozinku",
+      "passwordHint": "Najmanje 8 znakova, s velikim i malim slovom te brojem.",
+      "submitButton": "Postavi lozinku",
+      "successTitle": "Lozinka promijenjena",
+      "successMessage": "Vaša lozinka je uspješno postavljena. Sada se možete prijaviti u aplikaciju ili na web novom lozinkom.",
+      "goToLogin": "Idi na prijavu",
+      "errors": {
+        "tooShort": "Lozinka mora imati najmanje 8 znakova, uključujući veliko i malo slovo te broj.",
+        "mismatch": "Lozinke se ne podudaraju.",
+        "invalidLink": "Link nije ispravan. Zatražite novi putem \"Zaboravljena lozinka\".",
+        "expiredLink": "Link je istekao ili je već iskorišten. Zatražite novi putem \"Zaboravljena lozinka\".",
+        "generic": "Došlo je do greške. Pokušajte ponovo."
+      }
+    },
     "register": {
       "title": "Kreirajte račun",
       "subtitle": "Pridružite se Brendia Pro® zajednici",
