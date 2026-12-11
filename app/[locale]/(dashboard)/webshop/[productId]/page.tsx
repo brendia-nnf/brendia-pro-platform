@@ -31,6 +31,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<VariantSelection>({
+    hairType: null,
     lengthCm: null,
     weightG: null,
     texture: null,

@@ -2,10 +2,16 @@
 
 import { useMemo } from "react";
 import Image from "next/image";
-import type { Product, ProductVariant, HairTexture } from "@/lib/types/webshop";
-import { TEXTURE_LABELS } from "@/lib/types/webshop";
+import type {
+  Product,
+  ProductVariant,
+  HairTexture,
+  HairType,
+} from "@/lib/types/webshop";
+import { TEXTURE_LABELS, HAIR_TYPE_LABELS } from "@/lib/types/webshop";
 
 export interface VariantSelection {
+  hairType: HairType | null;
   lengthCm: number | null;
   weightG: number | null;
   texture: HairTexture | null;
@@ -25,6 +31,7 @@ export function findVariant(
 ): ProductVariant | undefined {
   return (product.variants || []).find(
     (v) =>
+      (v.hairType ?? null) === selection.hairType &&
       (v.lengthCm ?? null) === selection.lengthCm &&
       (v.weightG ?? null) === selection.weightG &&
       (v.texture ?? null) === selection.texture &&
@@ -51,11 +58,13 @@ export function isSelectionComplete(
   selection: VariantSelection
 ): boolean {
   const variants = product.variants || [];
+  const needsHairType = variants.some((v) => v.hairType);
   const needsLength = variants.some((v) => v.lengthCm);
   const needsWeight = variants.some((v) => v.weightG);
   const needsTexture = variants.some((v) => v.texture);
   const needsColor = variants.some((v) => v.color);
   return (
+    (!needsHairType || selection.hairType !== null) &&
     (!needsLength || selection.lengthCm !== null) &&
     (!needsWeight || selection.weightG !== null) &&
     (!needsTexture || selection.texture !== null) &&
@@ -70,20 +79,71 @@ export function VariantPicker({
 }: VariantPickerProps) {
   const variants = useMemo(() => product.variants || [], [product.variants]);
 
+  const hairTypes = useMemo(
+    () =>
+      [...new Set(variants.map((v) => v.hairType).filter((x): x is HairType => !!x))].sort(),
+    [variants]
+  );
+
+  // Duljine i gramaže ovise o odabranoj vrsti kose (azijska i ruska linija
+  // dolaze u različitim kombinacijama)
+  const typeVariants = useMemo(
+    () =>
+      selection.hairType
+        ? variants.filter((v) => (v.hairType ?? null) === selection.hairType)
+        : variants,
+    [variants, selection.hairType]
+  );
+
   const lengths = useMemo(
     () =>
-      [...new Set(variants.map((v) => v.lengthCm).filter((x): x is number => !!x))].sort(
+      [...new Set(typeVariants.map((v) => v.lengthCm).filter((x): x is number => !!x))].sort(
         (a, b) => a - b
       ),
-    [variants]
+    [typeVariants]
   );
   const weights = useMemo(
     () =>
-      [...new Set(variants.map((v) => v.weightG).filter((x): x is number => !!x))].sort(
-        (a, b) => a - b
-      ),
-    [variants]
+      [
+        ...new Set(
+          typeVariants
+            .filter((v) => selection.lengthCm === null || v.lengthCm === selection.lengthCm)
+            .map((v) => v.weightG)
+            .filter((x): x is number => !!x)
+        ),
+      ].sort((a, b) => a - b),
+    [typeVariants, selection.lengthCm]
   );
+
+  const pickHairType = (hairType: HairType) => {
+    if (selection.hairType === hairType) return;
+    const inType = variants.filter((v) => (v.hairType ?? null) === hairType);
+    const lengthOk =
+      selection.lengthCm !== null && inType.some((v) => v.lengthCm === selection.lengthCm);
+    const weightOk =
+      lengthOk &&
+      selection.weightG !== null &&
+      inType.some(
+        (v) => v.lengthCm === selection.lengthCm && v.weightG === selection.weightG
+      );
+    onSelectionChange({
+      ...selection,
+      hairType,
+      lengthCm: lengthOk ? selection.lengthCm : null,
+      weightG: weightOk ? selection.weightG : null,
+    });
+  };
+
+  const pickLength = (lengthCm: number) => {
+    const weightOk =
+      selection.weightG !== null &&
+      typeVariants.some((v) => v.lengthCm === lengthCm && v.weightG === selection.weightG);
+    onSelectionChange({
+      ...selection,
+      lengthCm,
+      weightG: weightOk ? selection.weightG : null,
+    });
+  };
   const textures = useMemo(
     () => [
       ...new Set(
@@ -134,6 +194,28 @@ export function VariantPicker({
 
   return (
     <div className="space-y-4">
+      {hairTypes.length > 0 && (
+        <div>
+          <p className="text-sm font-medium text-gray-600 mb-2">Vrsta kose</p>
+          <div className="flex flex-col gap-2">
+            {hairTypes.map((ht) => (
+              <button
+                key={ht}
+                type="button"
+                onClick={() => pickHairType(ht)}
+                className={`px-4 py-2 rounded-lg border text-sm font-medium text-left transition-colors ${
+                  selection.hairType === ht
+                    ? "border-secondary bg-secondary text-white"
+                    : "border-gray-300 text-gray-700 hover:border-secondary"
+                }`}
+              >
+                {HAIR_TYPE_LABELS[ht]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {lengths.length > 0 && (
         <div>
           <p className="text-sm font-medium text-gray-600 mb-2">Duljina</p>
@@ -142,7 +224,7 @@ export function VariantPicker({
               optionButton(
                 `${len} cm`,
                 selection.lengthCm === len,
-                () => onSelectionChange({ ...selection, lengthCm: len }),
+                () => pickLength(len),
                 len
               )
             )}

@@ -32,6 +32,7 @@ export async function GET(
       has_variants: boolean;
       product_variants: Array<{
         id: string;
+        hair_type: string | null;
         length_cm: number | null;
         weight_g: number | null;
         texture: string | null;
@@ -80,6 +81,7 @@ export async function GET(
         variants: (product.product_variants || [])
           .map((v) => ({
             id: v.id,
+            hairType: v.hair_type,
             lengthCm: v.length_cm,
             weightG: v.weight_g,
             texture: v.texture,
@@ -92,6 +94,7 @@ export async function GET(
           }))
           .sort(
             (a, b) =>
+              String(a.hairType || "").localeCompare(String(b.hairType || "")) ||
               (a.lengthCm || 0) - (b.lengthCm || 0) ||
               (a.weightG || 0) - (b.weightG || 0) ||
               String(a.texture).localeCompare(String(b.texture)) ||

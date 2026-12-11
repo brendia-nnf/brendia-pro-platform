@@ -5,10 +5,17 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Card, Button, Input } from "@/components/ui";
 import { ArrowLeft, Package, Plus, X, Upload, Loader2 } from "lucide-react";
-import type { Product, ProductCategory, HairTexture } from "@/lib/types/webshop";
+import type {
+  Product,
+  ProductCategory,
+  HairTexture,
+  HairType,
+} from "@/lib/types/webshop";
 import {
   CATEGORY_LABELS,
   TEXTURE_LABELS,
+  HAIR_TYPE_LABELS,
+  RUSSIAN_HAIR_COMBOS,
   VARIANT_LENGTHS_CM,
   VARIANT_WEIGHTS_G,
   VARIANT_TEXTURES,
@@ -21,10 +28,21 @@ interface ProductFormProps {
 
 interface VariantRow {
   id?: string;
+  hairType: HairType | null;
   lengthCm: number | null;
   weightG: number | null;
   texture: HairTexture | null;
   color: string | null;
+  price: string;
+  stockQuantity: string;
+}
+
+// Ruska linija ima fiksne kombinacije duljina/gramaža pa se uređuje u
+// zasebnoj tablici, odvojeno od matrice azijskih kombinacija
+interface RussianRow {
+  id?: string;
+  lengthCm: number;
+  weightG: number;
   price: string;
   stockQuantity: string;
 }
@@ -37,15 +55,16 @@ interface ColorOption {
 }
 
 const variantKey = (v: {
+  hairType?: string | null;
   lengthCm: number | null;
   weightG: number | null;
   texture: string | null;
   color: string | null;
-}) => `${v.lengthCm ?? ""}|${v.weightG ?? ""}|${v.texture ?? ""}|${v.color ?? ""}`;
+}) =>
+  `${v.hairType ?? ""}|${v.lengthCm ?? ""}|${v.weightG ?? ""}|${v.texture ?? ""}|${v.color ?? ""}`;
 
 // Cjenik kose (duljina × gramaža) — predispuna za nove kombinacije
 const DEFAULT_VARIANT_PRICES: Record<string, string> = {
-  "40|50": "175",
   "40|60": "210",
   "50|50": "225",
   "50|60": "270",
@@ -73,15 +92,30 @@ export function ProductForm({ product }: ProductFormProps) {
     hasVariants: product?.hasVariants ?? false,
   });
 
-  const initialVariants: VariantRow[] = (product?.variants || []).map((v) => ({
-    id: v.id,
-    lengthCm: v.lengthCm,
-    weightG: v.weightG,
-    texture: v.texture,
-    color: v.color ?? null,
-    price: v.price.toString(),
-    stockQuantity: v.stockQuantity.toString(),
-  }));
+  // Matrica upravlja azijskom linijom i ne-kosa varijantama; ruske
+  // kombinacije žive u svojoj tablici ispod
+  const initialVariants: VariantRow[] = (product?.variants || [])
+    .filter((v) => v.hairType !== "russian")
+    .map((v) => ({
+      id: v.id,
+      hairType: v.hairType ?? null,
+      lengthCm: v.lengthCm,
+      weightG: v.weightG,
+      texture: v.texture,
+      color: v.color ?? null,
+      price: v.price.toString(),
+      stockQuantity: v.stockQuantity.toString(),
+    }));
+
+  const initialRussianRows: RussianRow[] = (product?.variants || [])
+    .filter((v) => v.hairType === "russian" && v.lengthCm && v.weightG)
+    .map((v) => ({
+      id: v.id,
+      lengthCm: v.lengthCm as number,
+      weightG: v.weightG as number,
+      price: v.price.toString(),
+      stockQuantity: v.stockQuantity.toString(),
+    }));
 
   const initialColorOptions: ColorOption[] = (() => {
     const byName = new Map<string, ColorOption>();
@@ -98,6 +132,17 @@ export function ProductForm({ product }: ProductFormProps) {
   })();
 
   const [variants, setVariants] = useState<VariantRow[]>(initialVariants);
+  const [offerRussian, setOfferRussian] = useState(initialRussianRows.length > 0);
+  const [russianRows, setRussianRows] = useState<RussianRow[]>(
+    initialRussianRows.length
+      ? initialRussianRows
+      : RUSSIAN_HAIR_COMBOS.map((c) => ({
+          lengthCm: c.lengthCm,
+          weightG: c.weightG,
+          price: "",
+          stockQuantity: "0",
+        }))
+  );
   const [colorOptions, setColorOptions] =
     useState<ColorOption[]>(initialColorOptions);
   const [selectedLengths, setSelectedLengths] = useState<number[]>(() => [
@@ -138,12 +183,18 @@ export function ProductForm({ product }: ProductFormProps) {
           for (const texture of dims.textures) {
             for (const color of dims.colors) {
               if (!lengthCm && !weightG && !texture && !color) continue;
-              const key = variantKey({ lengthCm, weightG, texture, color });
+              // 40 cm / 50 g maknut iz ponude 2026-12-11 — matrica ga ne
+              // smije ponovno stvoriti
+              if (lengthCm === 40 && weightG === 50) continue;
+              // Kombinacije s duljinom/gramažom su azijska linija kose
+              const hairType = lengthCm || weightG ? ("asian" as const) : null;
+              const key = variantKey({ hairType, lengthCm, weightG, texture, color });
               if (pushed.has(key)) continue;
               pushed.add(key);
               const existing = byKey.get(key);
               next.push(
                 existing || {
+                  hairType,
                   lengthCm,
                   weightG,
                   texture,
@@ -228,6 +279,16 @@ export function ProductForm({ product }: ProductFormProps) {
     value: string
   ) => {
     setVariants((prev) =>
+      prev.map((v, i) => (i === index ? { ...v, [field]: value } : v))
+    );
+  };
+
+  const updateRussianField = (
+    index: number,
+    field: "price" | "stockQuantity",
+    value: string
+  ) => {
+    setRussianRows((prev) =>
       prev.map((v, i) => (i === index ? { ...v, [field]: value } : v))
     );
   };
@@ -341,8 +402,10 @@ export function ProductForm({ product }: ProductFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const activeRussianRows = offerRussian ? russianRows : [];
+
     if (form.hasVariants) {
-      if (variants.length === 0) {
+      if (variants.length === 0 && activeRussianRows.length === 0) {
         alert(
           "Odaberite barem jednu opciju (duljinu, gramažu, teksturu ili boju)."
         );
@@ -350,6 +413,10 @@ export function ProductForm({ product }: ProductFormProps) {
       }
       if (variants.some((v) => !v.price || Number(v.price) <= 0)) {
         alert("Svaka kombinacija mora imati cijenu.");
+        return;
+      }
+      if (activeRussianRows.some((v) => !v.price || Number(v.price) <= 0)) {
+        alert("Svaka kombinacija ruske kose mora imati cijenu.");
         return;
       }
       if (colorOptions.some((c) => !c.name.trim())) {
@@ -365,10 +432,15 @@ export function ProductForm({ product }: ProductFormProps) {
 
     setIsSaving(true);
 
+    const allRows: Array<VariantRow | (RussianRow & { hairType: "russian" })> = [
+      ...variants,
+      ...activeRussianRows.map((r) => ({ ...r, hairType: "russian" as const })),
+    ];
+
     // For variant products, the base price/stock are derived from the
     // combinations (base price = lowest, shown as "od X €" in the shop)
-    const variantPrices = variants.map((v) => Number(v.price));
-    const variantStockTotal = variants.reduce(
+    const variantPrices = allRows.map((v) => Number(v.price));
+    const variantStockTotal = allRows.reduce(
       (sum, v) => sum + (Number(v.stockQuantity) || 0),
       0
     );
@@ -389,16 +461,18 @@ export function ProductForm({ product }: ProductFormProps) {
       weightGrams: form.weightGrams ? Number(form.weightGrams) : null,
       hasVariants: form.hasVariants,
       variants: form.hasVariants
-        ? variants.map((v) => {
-            const colorOption = v.color
-              ? colorOptions.find((c) => c.name === v.color)
+        ? allRows.map((v) => {
+            const color = "color" in v ? v.color : null;
+            const colorOption = color
+              ? colorOptions.find((c) => c.name === color)
               : undefined;
             return {
               id: v.id,
+              hairType: v.hairType ?? null,
               lengthCm: v.lengthCm,
               weightG: v.weightG,
-              texture: v.texture,
-              color: v.color?.trim() || null,
+              texture: "texture" in v ? v.texture : null,
+              color: color?.trim() || null,
               colorHex: colorOption?.hex || null,
               imageUrl: colorOption?.imageUrl || null,
               price: Number(v.price),
@@ -658,6 +732,11 @@ export function ProductForm({ product }: ProductFormProps) {
 
             {form.hasVariants && (
               <div className="space-y-5">
+                {form.category === "extensions" && (
+                  <p className="text-sm font-semibold text-primary uppercase">
+                    {HAIR_TYPE_LABELS.asian}
+                  </p>
+                )}
                 {/* Option pickers */}
                 <div className="grid sm:grid-cols-3 gap-4">
                   <div>
@@ -928,6 +1007,90 @@ export function ProductForm({ product }: ProductFormProps) {
                     Označite opcije iznad — kombinacije će se automatski
                     generirati.
                   </p>
+                )}
+
+                {/* Ruska linija — fiksne kombinacije, zasebna tablica */}
+                {form.category === "extensions" && (
+                  <div className="pt-2 border-t border-gray-200">
+                    <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors mb-3">
+                      <input
+                        type="checkbox"
+                        checked={offerRussian}
+                        onChange={(e) => setOfferRussian(e.target.checked)}
+                        className="h-4 w-4 rounded border-gray-300 text-secondary focus:ring-secondary"
+                      />
+                      <div>
+                        <p className="font-medium text-gray-700 uppercase">
+                          {HAIR_TYPE_LABELS.russian}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          Ponudi rusku kosu za ovu nijansu (fiksne kombinacije
+                          duljine i gramaže)
+                        </p>
+                      </div>
+                    </label>
+
+                    {offerRussian && (
+                      <div className="border border-gray-200 rounded-lg overflow-hidden">
+                        <table className="w-full text-sm">
+                          <thead className="bg-gray-50">
+                            <tr>
+                              <th className="text-left px-4 py-2.5 font-medium text-gray-600">
+                                Kombinacija
+                              </th>
+                              <th className="text-left px-4 py-2.5 font-medium text-gray-600 w-32">
+                                Cijena (€)
+                              </th>
+                              <th className="text-left px-4 py-2.5 font-medium text-gray-600 w-28">
+                                Zaliha
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {russianRows.map((v, index) => (
+                              <tr
+                                key={`${v.lengthCm}|${v.weightG}`}
+                                className="border-t border-gray-100"
+                              >
+                                <td className="px-4 py-2 text-gray-700">
+                                  {v.lengthCm} cm · {v.weightG} g
+                                </td>
+                                <td className="px-4 py-2">
+                                  <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    value={v.price}
+                                    onChange={(e) =>
+                                      updateRussianField(index, "price", e.target.value)
+                                    }
+                                    className="w-full px-3 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                                    placeholder="0.00"
+                                  />
+                                </td>
+                                <td className="px-4 py-2">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    value={v.stockQuantity}
+                                    onChange={(e) =>
+                                      updateRussianField(
+                                        index,
+                                        "stockQuantity",
+                                        e.target.value
+                                      )
+                                    }
+                                    className="w-full px-3 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                                    placeholder="0"
+                                  />
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}

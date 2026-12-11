@@ -2,6 +2,7 @@ import type { createAdminClient } from "@/lib/supabase/server";
 
 export interface VariantPayload {
   id?: string;
+  hairType?: string | null;
   lengthCm: number | null;
   weightG: number | null;
   texture: string | null;
@@ -14,9 +15,10 @@ export interface VariantPayload {
 }
 
 const VALID_TEXTURES = ["straight", "wavy", "curly"];
+const VALID_HAIR_TYPES = ["asian", "russian"];
 
 const combinationKey = (v: VariantPayload) =>
-  `${v.lengthCm ?? ""}|${v.weightG ?? ""}|${v.texture ?? ""}|${(v.color ?? "").trim().toLowerCase()}`;
+  `${v.hairType ?? ""}|${v.lengthCm ?? ""}|${v.weightG ?? ""}|${v.texture ?? ""}|${(v.color ?? "").trim().toLowerCase()}`;
 
 export function validateVariants(variants: unknown): string | null {
   if (!Array.isArray(variants)) return "Variants must be an array";
@@ -27,6 +29,9 @@ export function validateVariants(variants: unknown): string | null {
     }
     if (v.texture && !VALID_TEXTURES.includes(v.texture)) {
       return `Nepoznata tekstura: ${v.texture}`;
+    }
+    if (v.hairType && !VALID_HAIR_TYPES.includes(v.hairType)) {
+      return `Nepoznata vrsta kose: ${v.hairType}`;
     }
     if (v.colorHex && !/^#[0-9a-fA-F]{6}$/.test(v.colorHex)) {
       return `Neispravan hex kod boje: ${v.colorHex}`;
@@ -72,6 +77,7 @@ export async function syncProductVariants(
   for (const v of variants) {
     const row = {
       product_id: productId,
+      hair_type: v.hairType || null,
       length_cm: v.lengthCm || null,
       weight_g: v.weightG || null,
       texture: v.texture || null,

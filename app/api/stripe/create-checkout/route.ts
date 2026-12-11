@@ -112,11 +112,12 @@ export async function POST(request: NextRequest) {
     const { data: variantRows } = variantIds.length
       ? ((await supabase
           .from("product_variants")
-          .select("id, product_id, length_cm, weight_g, texture, color, price, stock_quantity, in_stock")
+          .select("id, product_id, hair_type, length_cm, weight_g, texture, color, price, stock_quantity, in_stock")
           .in("id", variantIds)) as {
           data: Array<{
             id: string;
             product_id: string;
+            hair_type: string | null;
             length_cm: number | null;
             weight_g: number | null;
             texture: string | null;
@@ -158,6 +159,7 @@ export async function POST(request: NextRequest) {
           );
         }
         const label = variantLabel({
+          hairType: variant.hair_type as "asian" | "russian" | null,
           lengthCm: variant.length_cm,
           weightG: variant.weight_g,
           texture: variant.texture as "straight" | "wavy" | "curly" | null,

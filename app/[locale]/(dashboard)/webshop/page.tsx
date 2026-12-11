@@ -2,11 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { Container } from "@/components/ui";
-import {
-  ProductGrid,
-  ProductFilters,
-  RussianHairPriceList,
-} from "@/components/webshop";
+import { ProductGrid, ProductFilters } from "@/components/webshop";
 import { useTranslations } from "next-intl";
 import {
   pricedVariantsOnly,
@@ -48,15 +44,6 @@ export default function WebshopPage() {
     return products.filter((p) => p.category === selectedCategory);
   }, [selectedCategory, products]);
 
-  const extensionProducts = useMemo(
-    () => filteredProducts.filter((p) => p.category === "extensions"),
-    [filteredProducts]
-  );
-  const otherProducts = useMemo(
-    () => filteredProducts.filter((p) => p.category !== "extensions"),
-    [filteredProducts]
-  );
-  const showHairSections = selectedCategory === "all" || selectedCategory === "extensions";
 
   return (
     <Container size="xl">
@@ -93,28 +80,6 @@ export default function WebshopPage() {
           <div className="text-center py-12">
             <div className="w-8 h-8 border-4 border-secondary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-500">Učitavanje proizvoda...</p>
-          </div>
-        ) : showHairSections ? (
-          <div className="space-y-10">
-            {extensionProducts.length > 0 && (
-              <section className="space-y-4">
-                <h2 className="text-xl font-heading font-semibold text-primary uppercase">
-                  {t("asianHairTitle")}
-                </h2>
-                <ProductGrid products={extensionProducts} />
-              </section>
-            )}
-
-            <RussianHairPriceList />
-
-            {otherProducts.length > 0 && (
-              <section className="space-y-4">
-                <h2 className="text-xl font-heading font-semibold text-primary">
-                  {t("toolsSectionTitle")}
-                </h2>
-                <ProductGrid products={otherProducts} />
-              </section>
-            )}
           </div>
         ) : (
           <ProductGrid products={filteredProducts} />

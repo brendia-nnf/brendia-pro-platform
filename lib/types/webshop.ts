@@ -2,8 +2,11 @@ export type ProductCategory = "extensions" | "tools" | "care";
 
 export type HairTexture = "straight" | "wavy" | "curly";
 
+export type HairType = "asian" | "russian";
+
 export interface ProductVariant {
   id: string;
+  hairType?: HairType | null;
   lengthCm: number | null;
   weightG: number | null;
   texture: HairTexture | null;
@@ -55,18 +58,42 @@ export const TEXTURE_LABELS: Record<HairTexture, string> = {
   curly: "Kovrčava",
 };
 
-export const VARIANT_LENGTHS_CM = [40, 50, 60];
-export const VARIANT_WEIGHTS_G = [50, 60];
+// Pune nazive linija zadala klijentica (mail 2026-12-10)
+export const HAIR_TYPE_LABELS: Record<HairType, string> = {
+  asian: "AZIJSKA KOSA - Brendia Pro Professional Hair",
+  russian: "RUSKA KOSA - Brendia Pro Premium Hair",
+};
+
+export const HAIR_TYPE_SHORT_LABELS: Record<HairType, string> = {
+  asian: "Azijska kosa",
+  russian: "Ruska kosa",
+};
+
+export const VARIANT_LENGTHS_CM = [40, 50, 60, 70];
+export const VARIANT_WEIGHTS_G = [50, 60, 120];
 export const VARIANT_TEXTURES: HairTexture[] = ["straight", "wavy", "curly"];
 
-// "40 cm · 50 g · Ravna · Natural Black" — used in cart, orders and checkout line items
+// Ruska linija dolazi u fiksnim kombinacijama duljine i gramaže (cjenik
+// 2026-12-10); admin forma nudi točno ove parove
+export const RUSSIAN_HAIR_COMBOS: Array<{ lengthCm: number; weightG: number }> = [
+  { lengthCm: 30, weightG: 75 },
+  { lengthCm: 40, weightG: 85 },
+  { lengthCm: 45, weightG: 85 },
+  { lengthCm: 50, weightG: 85 },
+  { lengthCm: 60, weightG: 100 },
+  { lengthCm: 70, weightG: 100 },
+];
+
+// "Ruska kosa · 40 cm · 85 g" — used in cart, orders and checkout line items
 export function variantLabel(variant: {
+  hairType?: HairType | null;
   lengthCm: number | null;
   weightG: number | null;
   texture: HairTexture | null;
   color?: string | null;
 }): string {
   const parts: string[] = [];
+  if (variant.hairType) parts.push(HAIR_TYPE_SHORT_LABELS[variant.hairType]);
   if (variant.lengthCm) parts.push(`${variant.lengthCm} cm`);
   if (variant.weightG) parts.push(`${variant.weightG} g`);
   if (variant.texture) parts.push(TEXTURE_LABELS[variant.texture]);
