@@ -40,6 +40,15 @@ export interface CartItem {
   variant?: ProductVariant;
 }
 
+// Variants created ahead of pricing (price 0) stay hidden in the shop until
+// an admin enters their price; the admin forms still see them via the raw API.
+export function pricedVariantsOnly<T extends { variants?: ProductVariant[] }>(
+  product: T
+): T {
+  if (!product.variants) return product;
+  return { ...product, variants: product.variants.filter((v) => v.price > 0) };
+}
+
 export const TEXTURE_LABELS: Record<HairTexture, string> = {
   straight: "Ravna",
   wavy: "Valovita",

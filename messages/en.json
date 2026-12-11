@@ -177,6 +177,14 @@
     "title": "Webshop",
     "subtitle": "Professional equipment and products for hair extensions",
     "allProducts": "All products",
+    "asianHairTitle": "ASIAN HAIR - Brendia Pro Professional Hair",
+    "toolsSectionTitle": "Tools & accessories",
+    "russianHair": {
+      "title": "RUSSIAN HAIR - Brendia Pro Premium Hair",
+      "length": "Length",
+      "weight": "Weight",
+      "note": "To order Russian hair or check shade availability, contact us at info@brendiapro.hr."
+    },
     "freeShipping": "Free shipping on orders over €100",
     "deliveryTime": "Delivery within 2-5 business days in Croatia",
     "categories": {

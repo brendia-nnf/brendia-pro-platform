@@ -177,6 +177,14 @@
     "title": "Webshop",
     "subtitle": "Profesionalna oprema i proizvodi za ekstenzije kose",
     "allProducts": "Svi proizvodi",
+    "asianHairTitle": "AZIJSKA KOSA - Brendia Pro Professional Hair",
+    "toolsSectionTitle": "Alati i pribor",
+    "russianHair": {
+      "title": "RUSKA KOSA - Brendia Pro Premium Hair",
+      "length": "Dužina",
+      "weight": "Gramaža",
+      "note": "Za narudžbu ruske kose i dostupnost nijansi kontaktirajte nas na info@brendiapro.hr."
+    },
     "freeShipping": "Besplatna dostava za narudžbe iznad 100 €",
     "deliveryTime": "Dostava unutar 2-5 radnih dana na području Hrvatske",
     "categories": {

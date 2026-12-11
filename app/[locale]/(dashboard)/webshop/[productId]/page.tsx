@@ -18,7 +18,7 @@ import {
   type VariantSelection,
 } from "@/components/webshop/VariantPicker";
 import { ArrowLeft, Truck, Shield, RotateCcw } from "lucide-react";
-import type { Product } from "@/lib/types/webshop";
+import { pricedVariantsOnly, type Product } from "@/lib/types/webshop";
 
 interface ProductPageProps {
   params: Promise<{ productId: string }>;
@@ -50,7 +50,7 @@ export default function ProductPage({ params }: ProductPageProps) {
           return;
         }
         const data = await response.json();
-        setProduct(data.product);
+        setProduct(pricedVariantsOnly(data.product));
 
         // Fetch related products
         const relatedResponse = await fetch(`/api/products?category=${data.product.category}`);
