@@ -53,6 +53,7 @@ export async function GET(request: NextRequest) {
       original_price: number | null;
       currency: string;
       category: string;
+      shade_type: string | null;
       images: string[];
       in_stock: boolean;
       stock_quantity: number;
@@ -85,6 +86,7 @@ export async function GET(request: NextRequest) {
       originalPrice: p.original_price ? p.original_price / 100 : undefined,
       currency: p.currency,
       category: p.category,
+      shadeType: p.shade_type || null,
       images: p.images || [],
       inStock: p.in_stock,
       stockQuantity: p.stock_quantity,
@@ -160,6 +162,7 @@ export async function POST(request: NextRequest) {
       price,
       originalPrice,
       category,
+      shadeType,
       images,
       inStock,
       stockQuantity,
@@ -225,6 +228,7 @@ export async function POST(request: NextRequest) {
         price: Math.round(price * 100), // Convert to cents
         original_price: originalPrice ? Math.round(originalPrice * 100) : null,
         category,
+        shade_type: shadeType || null,
         images: images || [],
         in_stock: inStock ?? true,
         stock_quantity: stockQuantity ?? 0,

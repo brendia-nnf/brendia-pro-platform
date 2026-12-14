@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Card, Badge, Button, Modal, ModalFooter } from "@/components/ui";
 import { Plus, Edit2, Trash2, Search, Package, RefreshCw } from "lucide-react";
 import type { Product, ProductCategory } from "@/lib/types/webshop";
-import { CATEGORY_LABELS } from "@/lib/types/webshop";
+import { CATEGORY_LABELS, SHADE_TYPE_LABELS } from "@/lib/types/webshop";
 
 const categoryVariants: Record<ProductCategory, "secondary" | "success" | "warning"> = {
   extensions: "secondary",
@@ -210,12 +210,19 @@ export function ProductsTable() {
                     </div>
                   </td>
                   <td className="py-3 px-4">
-                    <Badge
-                      variant={categoryVariants[product.category]}
-                      size="sm"
-                    >
-                      {CATEGORY_LABELS[product.category]}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Badge
+                        variant={categoryVariants[product.category]}
+                        size="sm"
+                      >
+                        {CATEGORY_LABELS[product.category]}
+                      </Badge>
+                      {product.shadeType && (
+                        <Badge variant="default" size="sm">
+                          {SHADE_TYPE_LABELS[product.shadeType]}
+                        </Badge>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div>

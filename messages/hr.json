@@ -184,6 +184,13 @@
       "tools": "Alati",
       "care": "Njega"
     },
+    "priceList": {
+      "length": "Dužina",
+      "weight": "Gramaža",
+      "price": "Cijena",
+      "from": "od {price}",
+      "categoryNote": "Cjenik za nijanse kategorije {category}"
+    },
     "cart": {
       "title": "Košarica",
       "empty": "Vaša košarica je prazna",

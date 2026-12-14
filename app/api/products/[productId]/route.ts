@@ -22,6 +22,7 @@ export async function GET(
       original_price: number | null;
       currency: string;
       category: string;
+      shade_type: string | null;
       images: string[];
       in_stock: boolean;
       stock_quantity: number;
@@ -70,6 +71,7 @@ export async function GET(
         originalPrice: product.original_price ? product.original_price / 100 : undefined,
         currency: product.currency,
         category: product.category,
+        shadeType: product.shade_type || null,
         images: product.images || [],
         inStock: product.in_stock,
         stockQuantity: product.stock_quantity,
@@ -155,6 +157,7 @@ export async function PUT(
       updateData.original_price = body.originalPrice ? Math.round(body.originalPrice * 100) : null;
     }
     if (body.category !== undefined) updateData.category = body.category;
+    if (body.shadeType !== undefined) updateData.shade_type = body.shadeType || null;
     if (body.images !== undefined) updateData.images = body.images;
     if (body.inStock !== undefined) updateData.in_stock = body.inStock;
     if (body.stockQuantity !== undefined) updateData.stock_quantity = body.stockQuantity;

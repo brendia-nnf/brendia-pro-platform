@@ -1,7 +1,7 @@
 "use client";
 
 import { Container } from "@/components/ui";
-import { ProductsTable } from "@/components/admin";
+import { ProductsTable, RussianPriceTable } from "@/components/admin";
 
 export default function AdminProductsPage() {
   return (
@@ -14,6 +14,8 @@ export default function AdminProductsPage() {
           Upravljajte proizvodima u webshopu.
         </p>
       </div>
+
+      <RussianPriceTable />
 
       <ProductsTable />
     </Container>

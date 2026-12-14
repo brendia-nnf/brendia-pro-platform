@@ -2,16 +2,15 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { Container } from "@/components/ui";
-import { ProductGrid, ProductFilters } from "@/components/webshop";
-import { useTranslations } from "next-intl";
 import {
-  pricedVariantsOnly,
-  type Product,
-  type ProductCategory,
-} from "@/lib/types/webshop";
+  ProductGrid,
+  ProductFilters,
+  ShadePriceList,
+  type FilterCategory,
+} from "@/components/webshop";
+import { useTranslations } from "next-intl";
+import { pricedVariantsOnly, type Product } from "@/lib/types/webshop";
 import { ShoppingBag } from "lucide-react";
-
-type FilterCategory = ProductCategory | "all";
 
 export default function WebshopPage() {
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>("all");
@@ -37,12 +36,27 @@ export default function WebshopPage() {
     fetchProducts();
   }, []);
 
+  // Standard i Ombré/Mix su kategorije nijansi ekstenzija, ne kategorije
+  // proizvoda — filtriraju po products.shadeType
+  const selectedShadeType =
+    selectedCategory === "standard" || selectedCategory === "ombre_mix"
+      ? selectedCategory
+      : null;
+
   const filteredProducts = useMemo(() => {
     if (selectedCategory === "all") {
       return products;
     }
+    if (selectedShadeType) {
+      return products.filter((p) => p.shadeType === selectedShadeType);
+    }
     return products.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory, products]);
+  }, [selectedCategory, selectedShadeType, products]);
+
+  const showShadeFilters = useMemo(
+    () => products.some((p) => p.shadeType),
+    [products]
+  );
 
 
   return (
@@ -73,7 +87,16 @@ export default function WebshopPage() {
         <ProductFilters
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
+          showShadeFilters={showShadeFilters}
         />
+
+        {/* Cjenik odabrane kategorije nijanse (duljina, gramaža, cijena) */}
+        {selectedShadeType && !isLoading && (
+          <ShadePriceList
+            products={filteredProducts}
+            shadeType={selectedShadeType}
+          />
+        )}
 
         {/* Products grid */}
         {isLoading ? (

@@ -2,19 +2,25 @@
 
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
-import type { ProductCategory } from "@/lib/types/webshop";
+import type { ProductCategory, ShadeType } from "@/lib/types/webshop";
+import { SHADE_TYPE_LABELS } from "@/lib/types/webshop";
 
-type FilterCategory = ProductCategory | "all";
+// Uz kategorije proizvoda, nijanse ekstenzija filtriraju se i po kategoriji
+// nijanse (Standard / Ombré Mix) — zahtjev klijentice 2026-12-14
+export type FilterCategory = ProductCategory | ShadeType | "all";
 
 interface ProductFiltersProps {
   selectedCategory: FilterCategory;
   onCategoryChange: (category: FilterCategory) => void;
+  // Chipovi Standard/Ombré se nude tek kad proizvodi imaju kategoriju nijanse
+  showShadeFilters?: boolean;
   className?: string;
 }
 
 export function ProductFilters({
   selectedCategory,
   onCategoryChange,
+  showShadeFilters = false,
   className,
 }: ProductFiltersProps) {
   const t = useTranslations("webshop");
@@ -22,6 +28,12 @@ export function ProductFilters({
   const categories: { value: FilterCategory; label: string }[] = [
     { value: "all", label: t("allProducts") },
     { value: "extensions", label: t("categories.extensions") },
+    ...(showShadeFilters
+      ? [
+          { value: "standard" as const, label: SHADE_TYPE_LABELS.standard },
+          { value: "ombre_mix" as const, label: SHADE_TYPE_LABELS.ombre_mix },
+        ]
+      : []),
     { value: "tools", label: t("categories.tools") },
     { value: "care", label: t("categories.care") },
   ];

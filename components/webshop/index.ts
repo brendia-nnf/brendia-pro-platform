@@ -2,6 +2,8 @@ export { QuantitySelector } from "./QuantitySelector";
 export { ProductCard } from "./ProductCard";
 export { ProductGrid } from "./ProductGrid";
 export { ProductFilters } from "./ProductFilters";
+export type { FilterCategory } from "./ProductFilters";
+export { ShadePriceList } from "./ShadePriceList";
 export { ProductGallery } from "./ProductGallery";
 export { ProductInfo } from "./ProductInfo";
 export { AddToCartButton } from "./AddToCartButton";

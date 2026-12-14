@@ -184,6 +184,13 @@
       "tools": "Tools",
       "care": "Care"
     },
+    "priceList": {
+      "length": "Length",
+      "weight": "Weight",
+      "price": "Price",
+      "from": "from {price}",
+      "categoryNote": "Price list for {category} shades"
+    },
     "cart": {
       "title": "Cart",
       "empty": "Your cart is empty",

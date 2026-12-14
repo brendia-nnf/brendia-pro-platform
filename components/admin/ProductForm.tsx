@@ -10,11 +10,13 @@ import type {
   ProductCategory,
   HairTexture,
   HairType,
+  ShadeType,
 } from "@/lib/types/webshop";
 import {
   CATEGORY_LABELS,
   TEXTURE_LABELS,
   HAIR_TYPE_LABELS,
+  SHADE_TYPE_LABELS,
   RUSSIAN_HAIR_COMBOS,
   VARIANT_LENGTHS_CM,
   VARIANT_WEIGHTS_G,
@@ -86,6 +88,7 @@ export function ProductForm({ product }: ProductFormProps) {
     inStock: product?.inStock ?? true,
     featured: product?.featured ?? false,
     category: product?.category || ("extensions" as ProductCategory),
+    shadeType: product?.shadeType || ("" as ShadeType | ""),
     description: product?.description || "",
     images: product?.images || [],
     weightGrams: product?.weightGrams?.toString() || "",
@@ -452,6 +455,10 @@ export function ProductForm({ product }: ProductFormProps) {
       price: form.hasVariants ? Math.min(...variantPrices) : Number(form.price),
       originalPrice: form.originalPrice ? Number(form.originalPrice) : undefined,
       category: form.category,
+      shadeType:
+        form.category === "extensions" && form.shadeType
+          ? form.shadeType
+          : null,
       images: form.images,
       inStock: form.hasVariants ? variantStockTotal > 0 : form.inStock,
       stockQuantity: form.hasVariants
@@ -1124,6 +1131,35 @@ export function ProductForm({ product }: ProductFormProps) {
                   ))}
                 </select>
               </div>
+
+              {form.category === "extensions" && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Kategorija nijanse
+                  </label>
+                  <select
+                    value={form.shadeType}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        shadeType: e.target.value as ShadeType | "",
+                      }))
+                    }
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary"
+                  >
+                    <option value="">Bez kategorije</option>
+                    {Object.entries(SHADE_TYPE_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-gray-500 mt-1.5">
+                    Određuje stupac u cjeniku ruske kose i kategoriju u
+                    webshopu (Standard / Ombré Mix).
+                  </p>
+                </div>
+              )}
 
               <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
                 <input

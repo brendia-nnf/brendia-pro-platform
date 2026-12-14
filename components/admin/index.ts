@@ -7,6 +7,7 @@ export { CouponTable } from "./CouponTable";
 export { OrdersTable } from "./OrdersTable";
 export { ProductsTable } from "./ProductsTable";
 export { ProductForm } from "./ProductForm";
+export { RussianPriceTable } from "./RussianPriceTable";
 export { BlogManager } from "./BlogManager";
 export { GroupSessionsManager } from "./GroupSessionsManager";
 export { MethodGalleryManager } from "./MethodGalleryManager";

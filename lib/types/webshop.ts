@@ -4,6 +4,14 @@ export type HairTexture = "straight" | "wavy" | "curly";
 
 export type HairType = "asian" | "russian";
 
+// Kategorija nijanse — određuje stupac u cjeniku ruske kose (slika 2026-12-10)
+export type ShadeType = "standard" | "ombre_mix";
+
+export const SHADE_TYPE_LABELS: Record<ShadeType, string> = {
+  standard: "Standard",
+  ombre_mix: "Ombré / Mix",
+};
+
 export interface ProductVariant {
   id: string;
   hairType?: HairType | null;
@@ -26,6 +34,7 @@ export interface Product {
   price: number;
   originalPrice?: number;
   category: ProductCategory;
+  shadeType?: ShadeType | null;
   images: string[];
   inStock: boolean;
   stockQuantity: number;
