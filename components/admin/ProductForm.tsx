@@ -186,9 +186,10 @@ export function ProductForm({ product }: ProductFormProps) {
           for (const texture of dims.textures) {
             for (const color of dims.colors) {
               if (!lengthCm && !weightG && !texture && !color) continue;
-              // 40 cm / 50 g maknut iz ponude 2026-12-11 — matrica ga ne
-              // smije ponovno stvoriti
+              // 40 cm / 50 g maknut iz ponude 2026-12-11, 50 cm / 50 g
+              // 2026-12-15; matrica ih ne smije ponovno stvoriti
               if (lengthCm === 40 && weightG === 50) continue;
+              if (lengthCm === 50 && weightG === 50) continue;
               // Kombinacije s duljinom/gramažom su azijska linija kose
               const hairType = lengthCm || weightG ? ("asian" as const) : null;
               const key = variantKey({ hairType, lengthCm, weightG, texture, color });

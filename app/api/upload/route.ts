@@ -53,19 +53,42 @@ export async function POST(request: NextRequest) {
     // Generate unique filename
     const timestamp = Date.now();
     const randomStr = Math.random().toString(36).substring(2, 8);
-    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const fileName = `${folder}/${timestamp}-${randomStr}.${extension}`;
+    let extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
 
     // Convert File to ArrayBuffer
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = new Uint8Array(arrayBuffer);
+    let buffer: Uint8Array = new Uint8Array(arrayBuffer);
+    let contentType = file.type;
+
+    // Blog slike idu i u og:image za dijeljenje; WhatsApp ne prikazuje
+    // preview za slike veće od ~600 KB, pa fotografije iz fotoaparata (2+ MB)
+    // smanjujemo na web veličinu već pri uploadu. GIF preskačemo (animacije).
+    if (folder === "blog" && file.type !== "image/gif") {
+      try {
+        const sharp = (await import("sharp")).default;
+        buffer = new Uint8Array(
+          await sharp(Buffer.from(arrayBuffer))
+            .rotate()
+            .resize({ width: 1600, withoutEnlargement: true })
+            .jpeg({ quality: 82 })
+            .toBuffer()
+        );
+        extension = "jpg";
+        contentType = "image/jpeg";
+      } catch (resizeError) {
+        // Ako obrada ne uspije, upload ide s originalom
+        console.error("Blog image resize failed:", resizeError);
+      }
+    }
+
+    const fileName = `${folder}/${timestamp}-${randomStr}.${extension}`;
 
     // Upload to Supabase Storage
     const adminClient = createAdminClient();
     const { data, error } = await adminClient.storage
       .from("images")
       .upload(fileName, buffer, {
-        contentType: file.type,
+        contentType,
         cacheControl: "3600",
         upsert: false,
       });

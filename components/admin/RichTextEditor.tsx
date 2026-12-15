@@ -41,6 +41,8 @@ const ALLOWED_TAGS: Record<string, string[]> = {
   u: [],
   a: ["href"],
   img: ["src", "alt"],
+  figure: [],
+  figcaption: [],
 };
 const RENAMED_TAGS: Record<string, string> = {
   h1: "h2",
@@ -86,6 +88,20 @@ function sanitizeEditorHtml(html: string): string {
   };
 
   append(source.body.childNodes, output);
+
+  // Slike nose opis u <figure><img><figcaption>: figure bez slike se razmata
+  // (ostatak obrisane slike), a gola slika dobiva omot s praznim opisom da se
+  // opis može upisati klikom ispod slike.
+  output.querySelectorAll("figure").forEach((fig) => {
+    if (!fig.querySelector("img")) fig.replaceWith(...Array.from(fig.childNodes));
+  });
+  output.querySelectorAll("img").forEach((img) => {
+    if (img.closest("figure")) return;
+    const figure = document.createElement("figure");
+    img.replaceWith(figure);
+    figure.appendChild(img);
+    figure.appendChild(document.createElement("figcaption"));
+  });
   return output.innerHTML;
 }
 
@@ -147,10 +163,13 @@ export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: 
       selection.removeAllRanges();
       selection.addRange(savedRangeRef.current);
     }
-    const inserted = document.execCommand("insertHTML", false, `<img src="${url}" alt="">`);
+    // Slika s mjestom za opis ispod (figcaption); opis se upisuje klikom na
+    // sivi tekst ispod slike i smije ostati prazan.
+    const imageHtml = `<figure><img src="${url}" alt=""><figcaption></figcaption></figure>`;
+    const inserted = document.execCommand("insertHTML", false, imageHtml);
     if (!inserted) {
       // Fallback ako insertHTML ne prođe: slika na kraj sadržaja.
-      el.innerHTML += `<img src="${url}" alt="">`;
+      el.innerHTML += imageHtml;
     }
     savedRangeRef.current = null;
     onChange(el.innerHTML);
@@ -262,7 +281,7 @@ export function RichTextEditor({ value, onChange, placeholder, onUploadImage }: 
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         data-placeholder={placeholder}
-        className={`min-h-[320px] p-4 focus:outline-none prose prose-sm max-w-none [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-blue-600 [&_a]:underline [&_img]:max-w-full [&_img]:my-3 ${
+        className={`min-h-[320px] p-4 focus:outline-none prose prose-sm max-w-none [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-blue-600 [&_a]:underline [&_img]:max-w-full [&_img]:my-3 [&_figure]:my-4 [&_figure_img]:my-0 [&_figcaption]:mt-2 [&_figcaption]:text-sm [&_figcaption]:italic [&_figcaption]:text-gray-500 [&_figcaption:empty]:before:content-['Kliknite_i_upišite_opis_slike'] [&_figcaption:empty]:before:text-gray-300 [&_figcaption:empty]:before:not-italic ${
           dragOver ? "bg-secondary/5 outline outline-2 outline-dashed outline-secondary/40" : ""
         }`}
       />

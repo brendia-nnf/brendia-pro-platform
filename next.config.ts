@@ -5,6 +5,10 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   images: {
+    // Vercel Hobby kvota za optimizaciju slika zna biti potrošena, a tada
+    // /_next/image vraća 402 i cijeli webshop ostane bez slika. Platforma je
+    // iza logina pa slike poslužujemo direktno iz Supabase storagea.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

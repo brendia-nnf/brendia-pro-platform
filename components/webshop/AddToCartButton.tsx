@@ -81,6 +81,16 @@ export function AddToCartButton({
           Odabrana kombinacija nije dostupna.
         </p>
       )}
+      {hasVariants && selectedVariant && !inStock && (
+        <p className="text-sm text-center text-error">
+          Odabrana kombinacija trenutno nije na zalihi.
+        </p>
+      )}
+      {!hasVariants && !inStock && (
+        <p className="text-sm text-center text-error">
+          Proizvod trenutno nije na zalihi.
+        </p>
+      )}
 
       {/* Shipping info */}
       <div className="text-center text-sm text-gray-500 pt-2 border-t border-gray-100">
